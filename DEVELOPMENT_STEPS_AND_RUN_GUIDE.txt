@@ -1,0 +1,203 @@
+Finance Data Processing and Access Control System
+Step-by-Step Development + Run Guide
+
+============================================================
+1) What this project contains
+============================================================
+- Backend: Spring Boot + MySQL
+- Frontend: React (Vite) + Bootstrap
+- Mock authentication via request header (X-USER-ID)
+- Role-based access control:
+  - VIEWER: read-only dashboard and records
+  - ANALYST: read + create/update records
+  - ADMIN: full access (users + records + dashboard)
+
+
+============================================================
+2) Folder structure (important)
+============================================================
+- src/main/java/...        -> Spring Boot backend code
+- src/main/resources/...   -> backend properties
+- frontend/...             -> React frontend app
+- README.md                -> project summary
+- this file                -> complete step-by-step explanation
+
+
+============================================================
+3) Step-by-step changes done in backend
+============================================================
+1. Created Maven Spring Boot project setup in pom.xml
+   - Added dependencies:
+     - spring-boot-starter-web
+     - spring-boot-starter-data-jpa
+     - spring-boot-starter-validation
+     - mysql-connector-j
+
+2. Designed core entities
+   - User
+   - FinancialRecord
+   - Enums: Role, UserStatus, RecordType
+
+3. Added repositories
+   - UserRepository
+   - FinancialRecordRepository
+   - Included search/filter and aggregate queries for dashboard
+
+4. Implemented services (business logic)
+   - UserService
+   - FinancialRecordService
+   - DashboardService
+
+5. Added access control
+   - MockAuthInterceptor reads X-USER-ID
+   - Validates user exists and is ACTIVE
+   - @RequireRoles annotation enforces role permissions
+
+6. Implemented REST controllers
+   - /api/users
+   - /api/records
+   - /api/dashboard/summary
+
+7. Added validation and error handling
+   - DTO validation with @Valid
+   - GlobalExceptionHandler for readable API errors
+
+8. Added seed data
+   - Admin, Analyst, Viewer, Inactive user created on startup
+
+9. Added MySQL configuration
+   - application.properties with datasource/JPA settings
+
+
+============================================================
+4) Step-by-step changes done in frontend
+============================================================
+1. Created React app using Vite in frontend/
+2. Installed dependencies:
+   - bootstrap
+   - axios
+   - react-router-dom
+
+3. Created auth flow
+   - Login page accepts user ID
+   - User is saved in localStorage
+   - Axios adds X-USER-ID automatically in request headers
+
+4. Created UI pages
+   - /login: mock login
+   - /: dashboard summary
+   - /records: list/filter/add/delete records
+   - /users: user management (admin use-case)
+
+5. Added routing and protected route
+   - Blocks unauthenticated users
+   - Role-based nav visibility in navbar
+
+
+============================================================
+5) How to run everything (Backend + Frontend)
+============================================================
+Prerequisites:
+- Java 17 installed
+- Maven installed
+- Node.js + npm installed
+- MySQL running locally
+
+Backend run steps:
+1. Open terminal at project root:
+   E:\SpringBoot\Finance_dashboard_system
+2. Check DB credentials in:
+   src/main/resources/application.properties
+   Default:
+   - DB: finance_dashboard
+   - username: root
+   - password: root7874
+3. Start backend:
+   mvn spring-boot:run
+4. Backend URL:
+   http://localhost:8080
+
+Frontend run steps:
+1. Open second terminal:
+   cd frontend
+2. (first time only):
+   npm install
+3. Start frontend:
+   npm run dev
+4. Frontend URL:
+   http://localhost:5173
+
+
+============================================================
+6) How to login and test quickly
+============================================================
+Open frontend login page and use seeded IDs:
+- 1 -> ADMIN
+- 2 -> ANALYST
+- 3 -> VIEWER
+- 4 -> INACTIVE (should fail access)
+
+Expected behavior:
+- Admin can manage users + records + dashboard
+- Analyst can create/update records + see dashboard
+- Viewer can only read records/dashboard
+
+
+============================================================
+7) APIs summary
+============================================================
+Users (ADMIN only):
+- POST /api/users
+- GET /api/users
+- GET /api/users/{id}
+- PUT /api/users/{id}
+
+Records:
+- POST /api/records (ADMIN, ANALYST)
+- GET /api/records (ADMIN, ANALYST, VIEWER)
+- GET /api/records/{id} (ADMIN, ANALYST, VIEWER)
+- PUT /api/records/{id} (ADMIN, ANALYST)
+- DELETE /api/records/{id} (ADMIN, soft delete)
+
+Dashboard:
+- GET /api/dashboard/summary (all active roles)
+
+
+============================================================
+8) What to explain if asked in interview/review
+============================================================
+Use this explanation style:
+
+"I designed this as a layered backend with Controller -> Service -> Repository.
+I added role-based access control using a custom annotation and interceptor so
+authorization is enforced at API level. I used DTO validation and a global
+exception handler for clean error responses. For records, I used soft delete to
+preserve data history. Dashboard API is not just CRUD; it includes aggregated
+financial insights like totals, net balance, category totals, and trend data.
+For frontend, I built a React + Bootstrap UI with protected routes and role-
+aware navigation, connected to backend APIs through Axios with a mock auth
+header for local development."
+
+
+============================================================
+9) Optional improvements (if you want to extend)
+============================================================
+- Add JWT authentication instead of mock header
+- Add pagination for record listing
+- Add charts for monthly trends
+- Add unit/integration tests
+- Add API docs (Swagger/OpenAPI)
+- Add role-guard on frontend routes for /users page
+
+
+============================================================
+10) One-command reminder
+============================================================
+Backend:
+  mvn spring-boot:run
+
+Frontend:
+  cd frontend
+  npm run dev
+
+Project is ready for demo.
